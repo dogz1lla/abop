@@ -12,21 +12,40 @@
 /* snowflake position and dimensions/shape on the screen */
 #define X0            200
 #define Y0            320
-#define POKE_ANGLE    60  // only the value of 60 corresponds to the nicely symmetric snowflake
-#define FRACTAL_ORDER 4
+#define POKE_ANGLE    (180.0/(N_SEGMENTS_PER_BRANCH + 1))
+#define PHI           (POKE_ANGLE * DEG2RAD)  // branching angle in radians
+#define FRACTAL_ORDER 2
 #define L             (WINDOW_W - 2 * X0)
 
 
 void generate_segment(Segment* s, int positive_rotation) {
-    Vector2 nth = Vector2Scale(Vector2Subtract(s->end, s->start), 1.0/N_SIDES);
-    Vector2 v3  = Vector2Add(s->start, nth);
-    Vector2 v4  = Vector2Add(v3, Vector2Rotate(nth, -1 * positive_rotation * POKE_ANGLE * DEG2RAD));
-    Vector2 v5  = Vector2Add(v4, Vector2Rotate(nth, +1 * positive_rotation * POKE_ANGLE * DEG2RAD));
+    float unit_length = 1.0/(2 * N_BRANCHES + 1);
 
-    Vector2 pts[N_INNER_SEGMENTS + 1] = { s->start, v3, v4, v5, s->end };
-    for (int i=0; i<N_INNER_SEGMENTS; i++) {
+    Vector2 unit = Vector2Scale(Vector2Subtract(s->end, s->start), unit_length);
+    Vector2 pts[N_POINTS_PER_SEGMENT] = { 0 };
+    // first and last are known right away
+    pts[0]            = s->start;
+    pts[N_POINTS_PER_SEGMENT - 1] = s->end;
+
+    Vector2 current = s->start;
+    for (int i=0; i<N_BRANCHES; i++) {
+        int idx_i = i * (N_SEGMENTS_PER_BRANCH + 1) + 1;
+        current = Vector2Add(current, Vector2Rotate(unit, 0));
+        pts[idx_i] = current;
+
+        for (int j=1; j<N_SEGMENTS_PER_BRANCH + 1; j++) {
+            // "returning" back to parent segment or away from it
+            int ret = (j <= N_SEGMENTS_PER_BRANCH / 2) ? -1 : +1;
+            float rot = ret * positive_rotation * PHI;
+            int idx_j = idx_i + j;
+            current = Vector2Add(current, Vector2Rotate(unit, rot));
+            pts[idx_j] = current;
+        }
+    }
+
+    for (int i=0; i<N_POINTS_PER_SEGMENT - 1; i++) {
         Segment* child = calloc(1, sizeof(Segment));
-        if (!child) continue;  // child allocation doesnt prevent the others from allocation
+        if (!child) continue;  // child allocation fail doesnt prevent the others from allocation
         child->start = pts[i];
         child->end = pts[i+1];
         s->inner[i] = child;
@@ -68,7 +87,6 @@ void draw_segment(Segment* s) {
         draw_segment(s->inner[i]);
     }
 }
-
 
 /* Define the initial triangle */
 int init_triangle(float l, Vector2 v0, Triangle* t) {
