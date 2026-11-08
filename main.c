@@ -12,8 +12,8 @@
 /* snowflake position and dimensions/shape on the screen */
 #define X0            200
 #define Y0            160
-#define POKE_ANGLE    ((1.0 - 2.0/(N_SEGMENTS_PER_BRANCH+1)) * 180)
-#define PHI           (POKE_ANGLE * DEG2RAD)  // branching angle in radians
+#define BRANCH_ANGLE  ((1.0 - 2.0/(N_SEGMENTS_PER_BRANCH+1)) * 180)
+#define PHI           (BRANCH_ANGLE * DEG2RAD)  // in radians
 #define FRACTAL_ORDER 1
 #define L             (WINDOW_W - 2 * X0)
 
