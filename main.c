@@ -18,6 +18,9 @@
 #define L             (WINDOW_W - 2 * X0)
 
 
+/* Split `s` into N_INNER_SEGMENTS children by replacing its middle part(s) with branches: regular
+ * (N_SEGMENTS_PER_BRANCH+1)-gons built outward on a stem of 1/(2*N_BRANCHES+1) of `s`. Children
+ * that fail to allocate are left NULL. */
 void generate_segment(Segment* s) {
     float unit_length = 1.0/(2 * N_BRANCHES + 1);
 
@@ -51,6 +54,7 @@ void generate_segment(Segment* s) {
     }
 }
 
+/* Recursively generate children of `s` down to `order` levels (0 = leave `s` unchanged). */
 void split_segment(int order, Segment* s) {
     if (order == 0) return;
     generate_segment(s);
@@ -60,6 +64,7 @@ void split_segment(int order, Segment* s) {
     }
 }
 
+/* Free `s` and all its descendants (children first). Safe on NULL. */
 void free_segment(Segment* s) {
     if (!s) return; 
     for (int i=0; i<N_INNER_SEGMENTS; i++) {
@@ -69,6 +74,7 @@ void free_segment(Segment* s) {
     free(s);
 }
 
+/* Draw the leaves of `s` as lines; a node with no children is a leaf. Safe on NULL. */
 void draw_segment(Segment* s) {
     if (!s) return;
 
@@ -87,7 +93,9 @@ void draw_segment(Segment* s) {
     }
 }
 
-/* Define the initial triangle */
+/* Build an equilateral triangle of side `l` with its top-left vertex at `v0`, as a closed loop of
+ * 3 heap-allocated sides into zeroed `t`. Returns 1 on success, 0 on allocation failure (what was
+ * allocated is still in `t`, so free_triangle() is safe to call). */
 int init_triangle(float l, Vector2 v0, Triangle* t) {
     // base vector
     Vector2 v1 = {0, 0};
@@ -123,18 +131,22 @@ int init_triangle(float l, Vector2 v0, Triangle* t) {
     return 1;
 }
 
+/* Split every side of `t` to `fractal_order` levels. */
 void fractalize_triangle(Triangle* t, int fractal_order) {
     for (int i=0; i<N_SIDES; i++) split_segment(fractal_order, t->sides[i]);
 }
 
+/* Draw all sides of `t`. Call between BeginDrawing() and EndDrawing(). */
 void draw_triangle(Triangle* t) {
     for (int i=0; i<N_SIDES; i++) draw_segment(t->sides[i]);
 }
 
+/* Free all side trees of `t` (not `t` itself). Safe on a partly built or zeroed triangle. */
 void free_triangle(Triangle* t) {
     for (int i=0; i<N_SIDES; i++) free_segment(t->sides[i]);
 }
 
+/* Build the snowflake once, draw it until the window is closed, then free it. */
 int main(void) {
     Vector2 v0   = {X0, Y0};
     Triangle t  = { 0 };
