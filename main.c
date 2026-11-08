@@ -12,7 +12,7 @@
 /* snowflake position and dimensions/shape on the screen */
 #define X0            200
 #define Y0            160
-#define POKE_ANGLE    (180.0/(N_SEGMENTS_PER_BRANCH + 1))
+#define POKE_ANGLE    ((1.0 - 2.0/(N_SEGMENTS_PER_BRANCH+1)) * 180)
 #define PHI           (POKE_ANGLE * DEG2RAD)  // branching angle in radians
 #define FRACTAL_ORDER 1
 #define L             (WINDOW_W - 2 * X0)
@@ -22,6 +22,7 @@ void generate_segment(Segment* s) {
     float unit_length = 1.0/(2 * N_BRANCHES + 1);
 
     Vector2 unit = Vector2Scale(Vector2Subtract(s->end, s->start), unit_length);
+    Vector2 neg_unit = Vector2Negate(unit);
     Vector2 pts[N_POINTS_PER_SEGMENT] = { 0 };
     // first and last are known right away
     pts[0]            = s->start;
@@ -30,15 +31,13 @@ void generate_segment(Segment* s) {
     Vector2 current = s->start;
     for (int i=0; i<N_BRANCHES; i++) {
         int idx_i = i * (N_SEGMENTS_PER_BRANCH + 1) + 1;
-        current = Vector2Add(current, Vector2Rotate(unit, 0));
+        current = Vector2Add(current, unit);  // along the baseline
         pts[idx_i] = current;
 
         for (int j=1; j<N_SEGMENTS_PER_BRANCH + 1; j++) {
-            // "returning" back to parent segment or away from it
-            int ret = (j <= N_SEGMENTS_PER_BRANCH / 2) ? -1 : +1;
-            float rot = ret * PHI;
+            float angle = j * (PI - PHI);
             int idx_j = idx_i + j;
-            current = Vector2Add(current, Vector2Rotate(unit, rot));
+            current = Vector2Add(current, Vector2Rotate(neg_unit, angle));
             pts[idx_j] = current;
         }
     }
