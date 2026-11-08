@@ -11,14 +11,14 @@
 
 /* snowflake position and dimensions/shape on the screen */
 #define X0            200
-#define Y0            320
+#define Y0            160
 #define POKE_ANGLE    (180.0/(N_SEGMENTS_PER_BRANCH + 1))
 #define PHI           (POKE_ANGLE * DEG2RAD)  // branching angle in radians
-#define FRACTAL_ORDER 2
+#define FRACTAL_ORDER 1
 #define L             (WINDOW_W - 2 * X0)
 
 
-void generate_segment(Segment* s, int positive_rotation) {
+void generate_segment(Segment* s) {
     float unit_length = 1.0/(2 * N_BRANCHES + 1);
 
     Vector2 unit = Vector2Scale(Vector2Subtract(s->end, s->start), unit_length);
@@ -36,7 +36,7 @@ void generate_segment(Segment* s, int positive_rotation) {
         for (int j=1; j<N_SEGMENTS_PER_BRANCH + 1; j++) {
             // "returning" back to parent segment or away from it
             int ret = (j <= N_SEGMENTS_PER_BRANCH / 2) ? -1 : +1;
-            float rot = ret * positive_rotation * PHI;
+            float rot = ret * PHI;
             int idx_j = idx_i + j;
             current = Vector2Add(current, Vector2Rotate(unit, rot));
             pts[idx_j] = current;
@@ -52,12 +52,12 @@ void generate_segment(Segment* s, int positive_rotation) {
     }
 }
 
-void split_segment(int order, Segment* s, int positive_rotation) {
+void split_segment(int order, Segment* s) {
     if (order == 0) return;
-    generate_segment(s, positive_rotation);
+    generate_segment(s);
     for (int i=0; i<N_INNER_SEGMENTS; i++) {
         Segment* child = s->inner[i];
-        if (child) split_segment(order - 1, child, positive_rotation);
+        if (child) split_segment(order - 1, child);
     }
 }
 
@@ -99,15 +99,13 @@ int init_triangle(float l, Vector2 v0, Triangle* t) {
     Vector2 v2_1 = Vector2Add(v0, v2);
 
     // 2nd segment
-    Vector2 v1_2 = Vector2Add(v0, Vector2Rotate(v1, -60*DEG2RAD));
-    Vector2 v2_2 = Vector2Add(v0, Vector2Rotate(v2, -60*DEG2RAD));
+    Vector2 v1_2 = Vector2Add(v2_1, Vector2Rotate(v1, 120*DEG2RAD));
+    Vector2 v2_2 = Vector2Add(v2_1, Vector2Rotate(v2, 120*DEG2RAD));
 
     // 3rd segment
-    Vector2 v1_3 = Vector2Add(v2_2, Vector2Rotate(v1, +60*DEG2RAD));
-    Vector2 v2_3 = Vector2Add(v2_2, Vector2Rotate(v2, +60*DEG2RAD));
+    Vector2 v1_3 = Vector2Add(v2_2, Vector2Rotate(v1, -120*DEG2RAD));
+    Vector2 v2_3 = Vector2Add(v2_2, Vector2Rotate(v2, -120*DEG2RAD));
 
-    // this controls which direction relative to the side's vector direction the spikes are
-    int rotation_directions[N_SIDES] = { -1, +1, +1 };
     // combine the data together for iteration
     Vector2 pts[N_SIDES][2] = {
         { v1_1, v2_1 },
@@ -118,7 +116,6 @@ int init_triangle(float l, Vector2 v0, Triangle* t) {
     for (int i=0; i<N_SIDES; i++) {
         Segment* s = calloc(1, sizeof(Segment));
         t->sides[i] = s;
-        t->rotation_directions[i] = rotation_directions[i];
         if (!s) return 0;
         s->start = pts[i][0];
         s->end   = pts[i][1];
@@ -128,7 +125,7 @@ int init_triangle(float l, Vector2 v0, Triangle* t) {
 }
 
 void fractalize_triangle(Triangle* t, int fractal_order) {
-    for (int i=0; i<N_SIDES; i++) split_segment(fractal_order, t->sides[i], t->rotation_directions[i]);
+    for (int i=0; i<N_SIDES; i++) split_segment(fractal_order, t->sides[i]);
 }
 
 void draw_triangle(Triangle* t) {
