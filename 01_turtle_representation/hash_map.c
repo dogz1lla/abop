@@ -37,13 +37,14 @@ String* make_a_string_copy(String* v) {
     String* v_copy = calloc(1, sizeof(String));
     if (!v_copy) return NULL;
     v_copy->l = v->l;
-    char* buffer = malloc(sizeof(char)*v->l);
+    char* buffer = malloc(sizeof(char)*(v->l+1));
     if (!buffer) {
         free(v_copy);
         return NULL;
     }
     v_copy->buffer = buffer;
     memcpy(v_copy->buffer, v->buffer, v->l);
+    v_copy->buffer[v->l] = '\0';
     return v_copy;
 }
 

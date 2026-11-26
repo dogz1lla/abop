@@ -1,7 +1,9 @@
 #include "raylib.h"
 #include "raymath.h"
 #include "data_structures.h"
+#include "hash_map.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
 
 
@@ -140,6 +142,7 @@ void iterate_str_representation(String* current, String* next, String generator)
             counter++;
         }
     }
+    next->buffer[counter] = '\0';
 }
 
 String* iterate_str_representation_recursively(String* current, String* next, String generator, int order){
@@ -155,7 +158,7 @@ String* iterate_str_representation_recursively(String* current, String* next, St
     }
 
     int next_l = (current->l - n_f) + n_f * generator.l;
-    char* next_buffer = malloc(next_l*sizeof(char));
+    char* next_buffer = malloc((next_l+1)*sizeof(char));
     String* next_ = malloc(sizeof(String));
     next_->l = next_l;
     next_->buffer = next_buffer;
@@ -182,16 +185,6 @@ void draw_turtle_walk(String* walk, TurtleState* ts, float d, float delta){
         // clip phi
         if (ts->phi >= 360) ts->phi = ts->phi - 360;
     }
-}
-
-int get_char_len(char* b){
-    int l = 0;
-    char c = b[l];
-    while (c != '\0'){
-        l++;
-        c = b[l];
-    }
-    return l;
 }
 
 int main(void) {
