@@ -188,19 +188,17 @@ void draw_turtle_walk(String* walk, TurtleState* ts, float d, float delta){
 }
 
 int main(void) {
-    String generator = { .buffer = GENERATOR_STRING, .l = get_char_len(GENERATOR_STRING) };
+    String generator = { .buffer = GENERATOR_STRING, .l = strlen(GENERATOR_STRING) };
     String* current = malloc(sizeof(String));
-    current->l = get_char_len(INITIATOR_STRING);
-    char* buffer = malloc(current->l*sizeof(char));
-    for (int i=0; i<current->l; i++){
-        buffer[i] = INITIATOR_STRING[i];
-    }
+    current->l = strlen(INITIATOR_STRING);
+    char* buffer = malloc((current->l+1)*sizeof(char));
+    memcpy(buffer, INITIATOR_STRING, current->l+1);
     current->buffer = buffer;
 
     String* next = malloc(sizeof(String));
     next->l = get_next_iteration_l(*current, generator);
 
-    char* next_buffer = malloc(next->l*sizeof(char));
+    char* next_buffer = malloc((next->l+1)*sizeof(char));
     next->buffer = next_buffer;
 
     current = iterate_str_representation_recursively(current, next, generator, FRACTAL_ORDER);
