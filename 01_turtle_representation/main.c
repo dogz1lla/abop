@@ -2,6 +2,7 @@
 #include "raymath.h"
 #include "data_structures.h"
 #include "hash_map.h"
+#include "generator_parser.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -53,6 +54,16 @@
 // #define DELTA 90
 // #define D (L / pow(2.8, FRACTAL_ORDER))
 
+// /* fig 1.8 */
+// #define X0 200
+// #define Y0 140
+// #define L  (0.8 * WINDOW_W)
+// #define FRACTAL_ORDER 2
+// #define INITIATOR_STRING "F+F+F+F"
+// #define GENERATOR_STRING "F:F+f-FF+F+FF+Ff+FF-f+FF-F-FF-Ff-FFF;f:ffffff;"
+// #define DELTA 90
+// #define D (L / pow(10, FRACTAL_ORDER))
+
 // /* fig 1.9 (a) */
 // #define X0 360
 // #define Y0 360
@@ -83,15 +94,15 @@
 // #define DELTA 90
 // #define D (L / pow(3.6, FRACTAL_ORDER))
 
-/* fig 1.9 (d) */
-#define X0 200
-#define Y0 400
-#define L  (0.8 * WINDOW_W)
-#define FRACTAL_ORDER 4
-#define INITIATOR_STRING "F-F-F-F"
-#define GENERATOR_STRING "FF-F--F-F"
-#define DELTA 90
-#define D (L / pow(3.3, FRACTAL_ORDER))
+// /* fig 1.9 (d) */
+// #define X0 200
+// #define Y0 400
+// #define L  (0.8 * WINDOW_W)
+// #define FRACTAL_ORDER 4
+// #define INITIATOR_STRING "F-F-F-F"
+// #define GENERATOR_STRING "F:FF-F--F-F;"
+// #define DELTA 90
+// #define D (L / pow(3.3, FRACTAL_ORDER))
 
 // /* fig 1.9 (e) */
 // #define X0 500
@@ -113,95 +124,139 @@
 // #define DELTA 90
 // #define D (L / pow(2.7, FRACTAL_ORDER))
 
+// /* fig 1.10 (a) */
+// #define X0 200
+// #define Y0 120
+// #define L  (0.8 * WINDOW_W)
+// #define FRACTAL_ORDER 10
+// #define INITIATOR_STRING "F"
+// #define GENERATOR_STRING "F:F+G+;G:-F-G;"
+// #define DELTA 90
+// #define D (L / pow(1.5, FRACTAL_ORDER))
+
+// /* fig 1.10 (b) */
+// #define X0 140
+// #define Y0 100
+// #define L  (0.8 * WINDOW_W)
+// #define FRACTAL_ORDER 6
+// #define INITIATOR_STRING "F"
+// #define GENERATOR_STRING "F:G-F-G;G:F+G+F;"
+// #define DELTA 60
+// #define D (L / pow(2.1, FRACTAL_ORDER))
+
+// /* fig 1.11 (a) */
+// #define X0 380
+// #define Y0 60
+// #define L  (0.8 * WINDOW_W)
+// #define FRACTAL_ORDER 4
+// #define INITIATOR_STRING "F"
+// #define GENERATOR_STRING "F:F+G++G-F--FF-G+;G:-F+GG++G+F--F-G;"
+// #define DELTA 60
+// #define D (L / pow(3.0, FRACTAL_ORDER))
+
+/* fig 1.11 (b) */
+#define X0 150
+#define Y0 420
+#define L  (0.8 * WINDOW_W)
+#define FRACTAL_ORDER 2
+#define INITIATOR_STRING "-G"
+#define GENERATOR_STRING "F:FF-G-G+F+F-G-GF+G+FFG-F+G+FF+G-FG-G-F+F+GG-;G:+FF-G-G+F+FG+F-GG-F-G+FGG-F-GF+F+G-G-F+F+GG;"
+#define DELTA 90
+#define D (L / pow(6.0, FRACTAL_ORDER))
+
 
 void free_string(String* s){
     free(s->buffer);
 }
 
-int get_next_iteration_l(String current, String generator) {
-    int n_f = 0;
-    for (int i=0; i<current.l; i++){
-        char current_char = current.buffer[i];
-        if (current_char == 'F') n_f++;
+int get_next_iteration_l(String* current, HashMap* generator_map) {
+    int l = 0;
+    for (int i=0; i<current->l; i++){
+        char current_char = current->buffer[i];
+        if ((current_char == '+') || (current_char == '-')) {
+            l++;
+        } else {
+            char k[2] = { current_char, '\0' };
+            String* v = get_val(generator_map, k);
+            if (!v) {
+                printf("ERROR: value for key %c not found\n", current_char);
+                return -1;
+            }
+            l += v->l;
+        }
     }
-    return (current.l - n_f) + n_f * generator.l;
+    return l;
 }
 
-void iterate_str_representation(String* current, String* next, String generator){
+void iterate_str_representation(String* current, String* next, HashMap* generator_map){
     int counter = 0;
     for (int i=0; i<current->l; i++){
         char current_char = current->buffer[i];
-        if (current_char == 'F'){
-            for (int j=0; j<generator.l; j++){
-                next->buffer[counter+j] = generator.buffer[j];
-            }
-            counter += generator.l;
-        }
-        else {
+        if ((current_char == '+') || (current_char == '-')) {
             next->buffer[counter] = current_char;
             counter++;
+        } else {
+            char k[2] = { current_char, '\0' };
+            String* v = get_val(generator_map, k);
+            if (!v) {
+                printf("ERROR: value for key %c not found\n", current_char);
+                return;  // FIXME
+            }
+            for (int j=0; j<v->l; j++){
+                next->buffer[counter+j] = v->buffer[j];
+            }
+            counter += v->l;
         }
     }
     next->buffer[counter] = '\0';
 }
 
-String* iterate_str_representation_recursively(String* current, String* next, String generator, int order){
+String* iterate_str_representation_recursively(String* current, HashMap* generator_map, int order){
     if (order == 0) return current;
-    iterate_str_representation(current, next, generator);
+    int next_l = get_next_iteration_l(current, generator_map);
+    String* next = malloc(sizeof(String));
+    char* next_buffer = malloc((next_l+1)*sizeof(char));
+    next->l = next_l;
+    next->buffer = next_buffer;
+    iterate_str_representation(current, next, generator_map);
     free_string(current);
     current = next;
-
-    int n_f = 0;
-    for (int i=0; i<current->l; i++){
-        char current_char = current->buffer[i];
-        if (current_char == 'F') n_f++;
-    }
-
-    int next_l = (current->l - n_f) + n_f * generator.l;
-    char* next_buffer = malloc((next_l+1)*sizeof(char));
-    String* next_ = malloc(sizeof(String));
-    next_->l = next_l;
-    next_->buffer = next_buffer;
-    return iterate_str_representation_recursively(current, next_, generator, order-1);
+    return iterate_str_representation_recursively(current, generator_map, order-1);
 }
 
 void draw_turtle_walk(String* walk, TurtleState* ts, float d, float delta){
     for (int i=0; i<walk->l; i++){
         char current_char = walk->buffer[i];
-        if ((current_char == 'F') || (current_char == 'f')){
-            Vector2 r_old = ts->r;
-            Vector2 r_phi = { .x = cos(ts->phi*DEG2RAD), .y = sin(ts->phi*DEG2RAD) };
-            Vector2 r_new = Vector2Add(r_old, Vector2Scale(r_phi, d));
-            ts->r = r_new;
-            if (current_char == 'F') DrawLineV(r_old, r_new, LIGHTGRAY);
-        }
-        else if (current_char == '+'){
+        if (current_char == '+') {
             ts->phi = ts->phi + delta;
         }
         else if (current_char == '-'){
             ts->phi = ts->phi - delta;
+        } else {
+            Vector2 r_old = ts->r;
+            Vector2 r_phi = { .x = cos(ts->phi*DEG2RAD), .y = sin(ts->phi*DEG2RAD) };
+            Vector2 r_new = Vector2Add(r_old, Vector2Scale(r_phi, d));
+            ts->r = r_new;
+            if (current_char != 'f') DrawLineV(r_old, r_new, LIGHTGRAY);
         }
-
         // clip phi
         if (ts->phi >= 360) ts->phi = ts->phi - 360;
     }
 }
 
 int main(void) {
-    String generator = { .buffer = GENERATOR_STRING, .l = strlen(GENERATOR_STRING) };
+    HashMap* generator_map = init_hash_map();
+    if (!parse_generator_map(GENERATOR_STRING, generator_map)) {
+        free_hash_map(generator_map);
+        return 1;
+    }
+
     String* current = malloc(sizeof(String));
     current->l = strlen(INITIATOR_STRING);
     char* buffer = malloc((current->l+1)*sizeof(char));
     memcpy(buffer, INITIATOR_STRING, current->l+1);
     current->buffer = buffer;
-
-    String* next = malloc(sizeof(String));
-    next->l = get_next_iteration_l(*current, generator);
-
-    char* next_buffer = malloc((next->l+1)*sizeof(char));
-    next->buffer = next_buffer;
-
-    current = iterate_str_representation_recursively(current, next, generator, FRACTAL_ORDER);
+    current = iterate_str_representation_recursively(current, generator_map, FRACTAL_ORDER);
 
     Vector2 v0   = { X0, Y0 };
     InitWindow(WINDOW_W, WINDOW_H, WINDOW_T);
@@ -217,5 +272,6 @@ int main(void) {
 
     free_string(current);
     free(current);
+    free_hash_map(generator_map);
     return 0;
 }
