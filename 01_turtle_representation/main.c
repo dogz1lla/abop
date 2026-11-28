@@ -21,7 +21,7 @@
 // #define L             (WINDOW_W - 2 * X0)
 // #define FRACTAL_ORDER 4
 // #define INITIATOR_STRING "F-F-F-F"
-// #define GENERATOR_STRING "F-F+F+FF-F-F+F"
+// #define GENERATOR_STRING "F:F-F+F+FF-F-F+F;"
 // #define DELTA 90
 // #define D (L / pow(4, FRACTAL_ORDER))
 
@@ -31,7 +31,7 @@
 // #define L             (WINDOW_W - 2 * X0)
 // #define FRACTAL_ORDER 4
 // #define INITIATOR_STRING "F-F-F-F"
-// #define GENERATOR_STRING "F+FF-FF-F-F+F+FF-F-F+F+FF+FF-F"
+// #define GENERATOR_STRING "F:F+FF-FF-F-F+F+FF-F-F+F+FF+FF-F;"
 // #define DELTA 90
 // #define D (L / pow(6, FRACTAL_ORDER))
 
@@ -41,7 +41,7 @@
 // #define L             (WINDOW_W - 2 * X0)
 // #define FRACTAL_ORDER 4
 // #define INITIATOR_STRING "F-F-F"
-// #define GENERATOR_STRING "F+F-F+F"
+// #define GENERATOR_STRING "F:F+F-F+F;"
 // #define DELTA 120
 // #define D (L / pow(2, FRACTAL_ORDER))
 
@@ -51,7 +51,7 @@
 // #define L             (WINDOW_W - 2 * X0)
 // #define FRACTAL_ORDER 4
 // #define INITIATOR_STRING "-F"
-// #define GENERATOR_STRING "F+F-F-F+F"
+// #define GENERATOR_STRING "F:F+F-F-F+F;"
 // #define DELTA 90
 // #define D (L / pow(2.8, FRACTAL_ORDER))
 
@@ -71,7 +71,7 @@
 // #define L  (0.8 * WINDOW_W)
 // #define FRACTAL_ORDER 4
 // #define INITIATOR_STRING "F-F-F-F"
-// #define GENERATOR_STRING "FF-F-F-F-F-F+F"
+// #define GENERATOR_STRING "F:FF-F-F-F-F-F+F;"
 // #define DELTA 90
 // #define D (L / pow(3.8, FRACTAL_ORDER))
 
@@ -81,7 +81,7 @@
 // #define L  (0.8 * WINDOW_W)
 // #define FRACTAL_ORDER 4
 // #define INITIATOR_STRING "F-F-F-F"
-// #define GENERATOR_STRING "FF-F-F-F-FF"
+// #define GENERATOR_STRING "F:FF-F-F-F-FF;"
 // #define DELTA 90
 // #define D (L / pow(3.6, FRACTAL_ORDER))
 
@@ -91,7 +91,7 @@
 // #define L  (0.8 * WINDOW_W)
 // #define FRACTAL_ORDER 3
 // #define INITIATOR_STRING "F-F-F-F"
-// #define GENERATOR_STRING "FF-F+F-F-FF"
+// #define GENERATOR_STRING "F:FF-F+F-F-FF;"
 // #define DELTA 90
 // #define D (L / pow(3.6, FRACTAL_ORDER))
 
@@ -111,7 +111,7 @@
 // #define L  (0.8 * WINDOW_W)
 // #define FRACTAL_ORDER 5
 // #define INITIATOR_STRING "F-F-F-F"
-// #define GENERATOR_STRING "F-FF--F-F"
+// #define GENERATOR_STRING "F:F-FF--F-F;"
 // #define DELTA 90
 // #define D (L / pow(2.5, FRACTAL_ORDER))
 
@@ -121,7 +121,7 @@
 // #define L  (0.8 * WINDOW_W)
 // #define FRACTAL_ORDER 4
 // #define INITIATOR_STRING "F-F-F-F"
-// #define GENERATOR_STRING "F-F+F-F-F"
+// #define GENERATOR_STRING "F:F-F+F-F-F;"
 // #define DELTA 90
 // #define D (L / pow(2.7, FRACTAL_ORDER))
 
