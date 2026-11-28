@@ -5,6 +5,7 @@
 #include "generator_parser.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <math.h>
 
 
@@ -165,10 +166,6 @@
 #define D (L / pow(6.0, FRACTAL_ORDER))
 
 
-void free_string(String* s){
-    free(s->buffer);
-}
-
 int get_next_iteration_l(String* current, HashMap* generator_map) {
     int l = 0;
     for (int i=0; i<current->l; i++){
@@ -200,7 +197,7 @@ void iterate_str_representation(String* current, String* next, HashMap* generato
             String* v = get_val(generator_map, k);
             if (!v) {
                 printf("ERROR: value for key %c not found\n", current_char);
-                return;  // FIXME
+                return;
             }
             for (int j=0; j<v->l; j++){
                 next->buffer[counter+j] = v->buffer[j];
@@ -212,14 +209,28 @@ void iterate_str_representation(String* current, String* next, HashMap* generato
 }
 
 String* iterate_str_representation_recursively(String* current, HashMap* generator_map, int order){
+    if (!current)   return current;
     if (order == 0) return current;
     int next_l = get_next_iteration_l(current, generator_map);
+    if (next_l < 0) {
+        free_string_all(current);
+        return NULL;
+    }
     String* next = malloc(sizeof(String));
+    if (!next) {
+        free_string_all(current);
+        return NULL;
+    }
     char* next_buffer = malloc((next_l+1)*sizeof(char));
+    if (!next_buffer) {
+        free(next);
+        free_string_all(current);
+        return NULL;
+    }
     next->l = next_l;
     next->buffer = next_buffer;
     iterate_str_representation(current, next, generator_map);
-    free_string(current);
+    free_string_all(current);
     current = next;
     return iterate_str_representation_recursively(current, generator_map, order-1);
 }
@@ -252,11 +263,25 @@ int main(void) {
     }
 
     String* current = malloc(sizeof(String));
+    if (!current) {
+        free_hash_map(generator_map);
+        return 1;
+    }
     current->l = strlen(INITIATOR_STRING);
     char* buffer = malloc((current->l+1)*sizeof(char));
+    if (!buffer) {
+        free_hash_map(generator_map);
+        free(current);
+        return 1;
+    }
     memcpy(buffer, INITIATOR_STRING, current->l+1);
     current->buffer = buffer;
     current = iterate_str_representation_recursively(current, generator_map, FRACTAL_ORDER);
+    if (!current) {
+        printf("ERROR: string iteration failed\n");
+        free_hash_map(generator_map);
+        return 1;
+    }
 
     Vector2 v0   = { X0, Y0 };
     InitWindow(WINDOW_W, WINDOW_H, WINDOW_T);
@@ -270,8 +295,7 @@ int main(void) {
     }
     CloseWindow();
 
-    free_string(current);
-    free(current);
+    free_string_all(current);
     free_hash_map(generator_map);
     return 0;
 }
