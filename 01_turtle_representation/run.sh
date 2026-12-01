@@ -1,3 +1,3 @@
 #!/bin/sh
 
-cc main.c hash_map.c generator_parser.c -o main $(pkg-config --cflags --libs raylib) && ./main
+cc -I../common main.c ../common/hash_map.c ../common/generator_parser.c -o main $(pkg-config --cflags --libs raylib) && ./main

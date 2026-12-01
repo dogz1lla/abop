@@ -27,6 +27,8 @@ without a rule is an error.
 
 ### Source files
 - `main.c`: presets, string rewriting and the turtle drawing.
+
+Shared code lives in `common/` (also used by later chapters):
 - `hash_map.c` / `hash_map.h`: a string-keyed hash map (separate chaining). It stores its own copies
   of keys and values; `free_hash_map` releases everything.
 - `generator_parser.c` / `generator_parser.h`: `parse_generator_map`, which turns a generator string
@@ -34,11 +36,11 @@ without a rule is an error.
 - `data_structures.h`: the shared types (`String`, `HashMap`, `TurtleState`).
 
 ### Tests
-`test_hash_map.c` and `test_generator_parser.c` are assert-based unit tests. `run_tests.sh` builds
+In `common/`, `test_hash_map.c` and `test_generator_parser.c` are assert-based unit tests. `run_tests.sh` builds
 them with `-Wall -Wextra` and AddressSanitizer / UBSan, runs them, and exits non-zero on any failure:
 
 ```sh
-cd 01_turtle_representation
+cd common
 ./run_tests.sh
 ```
 
